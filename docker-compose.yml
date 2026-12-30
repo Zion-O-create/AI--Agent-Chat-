@@ -1,0 +1,27 @@
+services:
+  ollama:
+    image: ollama/ollama:latest
+    container_name: ai-agent-ollama
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama_data:/root/.ollama
+    restart: unless-stopped
+
+  app:
+    build: .
+    container_name: ai-agent-app
+    depends_on:
+      - ollama
+    ports:
+      - "8501:8501"
+    environment:
+      - OLLAMA_HOST=http://ollama:11434
+      - LANGGRAPH_STRICT_MSGPACK=true
+    volumes:
+      # Persist SQLite chat history across container restarts
+      - ./data:/app/data
+    restart: unless-stopped
+
+volumes:
+  ollama_data:
